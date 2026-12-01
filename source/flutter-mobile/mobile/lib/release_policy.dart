@@ -16,7 +16,7 @@ const vcuVariantWritesAvailable = _flavor == 'public' && bool.fromEnvironment(
   defaultValue: false,
 );
 
-const blePairingAvailable = _flavor == 'public' && bool.fromEnvironment(
+const blePairingAvailable = _writeCapableFlavor && bool.fromEnvironment(
   'OPENOLA_BLE_PAIRING',
   defaultValue: false,
 );

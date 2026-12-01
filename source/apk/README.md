@@ -6,17 +6,16 @@
 release build for Android 8.0+ (API 26+). It uses application ID
 `in.crossfire.s1diag.super`, version code 4059, version name `0.5.19-super`,
 and is 31,045,747 bytes. SHA-256:
-`E1E5F971FED75B84D44417C9F684500D7E7BFA64D6C9F177AF79913E689610AC`.
+`4863AB03F7EB1360CD046B4387F4335CD8253C88BED736EB0D77E4110968CF09`.
 
 This package includes the existing Gen1 replacement identity section,
-including the VIN-change action. The build enables that code path with the
-explicit `OPENOLA_IDENTITY_WRITES=true` define; the runtime still requires a
-fresh repair snapshot, Service mode, Park, charger unplugged, typed
-`CONFIRM`, and the existing readback/error handling. No VIN or vehicle data is
-embedded in the APK.
+including the VIN-change action, plus the existing Bluetooth pairing and
+command path. Those paths are enabled only with explicit build defines; the
+runtime still requires the existing service-mode, Park, confirmation and
+readback/error handling gates. No VIN or vehicle data is embedded in the APK.
 
 Build command:
-`flutter build apk --release --flavor super --target-platform android-arm64 --split-per-abi --dart-define=OPENOLA_IDENTITY_WRITES=true`
+`flutter build apk --release --flavor super --target-platform android-arm64 --split-per-abi --dart-define=OPENOLA_IDENTITY_WRITES=true --dart-define=OPENOLA_BLE_PAIRING=true`
 
 It uses the project debug signing configuration because no production
 keystore is stored in this workspace. No physical scooter-side validation of
