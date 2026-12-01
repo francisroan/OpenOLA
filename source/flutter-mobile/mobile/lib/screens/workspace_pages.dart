@@ -1,11 +1,13 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
+import '../bluetooth/ble_controller.dart';
 import '../diagnostics/controller.dart';
 import '../diagnostics/head_unit_tools.dart';
 import '../diagnostics/preferences.dart';
 import '../design/glass.dart';
 import '../design/dashboard.dart';
+import '../release_policy.dart';
 import 'core.dart';
 
 class DiagnosticsHubPage extends StatelessWidget {
@@ -152,7 +154,11 @@ class DiagnosticsHubPage extends StatelessWidget {
           children: [
             Text(
               'Reads the daemon ECOS/Dyno state, profile restrictions, shared-preference keys and raw 0x660/0x6D0/0x113 evidence. It does not change configuration.',
-              style: TextStyle(color: muted(context), fontSize: 12, height: 1.4),
+              style: TextStyle(
+                color: muted(context),
+                fontSize: 12,
+                height: 1.4,
+              ),
             ),
             GlassButton(
               'Read TechPack evidence',
@@ -171,7 +177,10 @@ class DiagnosticsHubPage extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: SelectableText(
                       d.techPackEvidence,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -180,10 +189,8 @@ class DiagnosticsHubPage extends StatelessWidget {
               'Re-apply provisioned TechPack',
               compact: true,
               destructive: true,
-              onPressed: d.demo ||
-                      d.busy ||
-                      !d.connected ||
-                      !d.prefs.developerMode
+              onPressed:
+                  d.demo || d.busy || !d.connected || !d.prefs.developerMode
                   ? null
                   : () async {
                       if (await confirmGlass(
@@ -203,7 +210,10 @@ class DiagnosticsHubPage extends StatelessWidget {
                     padding: const EdgeInsets.all(12),
                     child: SelectableText(
                       d.techPackProbeResult,
-                      style: const TextStyle(fontFamily: 'monospace', fontSize: 11),
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 11,
+                      ),
                     ),
                   ),
                 ],
@@ -216,10 +226,16 @@ class DiagnosticsHubPage extends StatelessWidget {
 }
 
 class OwnerControlsPage extends StatelessWidget {
-  const OwnerControlsPage({super.key, required this.d, required this.openTool});
+  const OwnerControlsPage({
+    super.key,
+    required this.d,
+    required this.openTool,
+    this.ble,
+  });
 
   final Diagnostics d;
   final ValueChanged<Tool> openTool;
+  final ScooterBle? ble;
 
   bool get _restrictionReady =>
       !d.busy &&
@@ -240,12 +256,147 @@ class OwnerControlsPage extends StatelessWidget {
     }
   }
 
+  Widget _bluetoothSection(BuildContext context) {
+    final controller = ble;
+    if (controller == null) {
+      return Section(
+        'Bluetooth scooter link',
+        icon: CupertinoIcons.bluetooth,
+        children: [
+          Text(
+            'Bluetooth is not available in this build.',
+            style: TextStyle(color: muted(context), fontSize: 12, height: 1.4),
+          ),
+        ],
+      );
+    }
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final pairingReason = !blePairingAvailable
+            ? 'Bluetooth pairing is not included in this build.'
+            : !d.prefs.developerMode
+            ? 'Enable Developer Mode to pair with a scooter. Scanning is read-only.'
+            : null;
+        final devices = controller.sortedDevices;
+        return Section(
+          'Bluetooth scooter link',
+          icon: CupertinoIcons.bluetooth,
+          children: [
+            Text(
+              'Scan is read-only. Pairing and Bluetooth commands require Developer Mode; keep the scooter parked while connecting.',
+              style: TextStyle(
+                color: muted(context),
+                fontSize: 12,
+                height: 1.4,
+              ),
+            ),
+            GlassButton(
+              controller.scanning ? 'Stop scanning' : 'Find my scooter',
+              icon: controller.scanning
+                  ? CupertinoIcons.stop_fill
+                  : CupertinoIcons.bluetooth,
+              onPressed: controller.busy
+                  ? null
+                  : controller.scanning
+                  ? controller.stopScan
+                  : controller.scan,
+            ),
+            if (devices.isNotEmpty) ...[
+              const SizedBox(height: 4),
+              Text(
+                'Nearby Bluetooth devices',
+                style: TextStyle(
+                  color: ink(context),
+                  fontWeight: FontWeight.w600,
+                  fontSize: 13,
+                ),
+              ),
+              for (final device in devices)
+                WorkspaceRow(
+                  device.name.isEmpty
+                      ? 'Unnamed Bluetooth device'
+                      : device.name,
+                  '${device.id} · RSSI ${device.rssi}',
+                  CupertinoIcons.bluetooth,
+                  teal,
+                  onTap:
+                      controller.busy ||
+                          controller.ready ||
+                          pairingReason != null
+                      ? null
+                      : () => controller.connect(device),
+                  trailing:
+                      controller.ready && controller.selectedName == device.name
+                      ? const Icon(
+                          CupertinoIcons.check_mark,
+                          color: teal,
+                          size: 18,
+                        )
+                      : null,
+                ),
+            ],
+            if (controller.ready)
+              GlassButton(
+                'Disconnect Bluetooth',
+                compact: true,
+                onPressed: controller.busy ? null : controller.disconnect,
+              )
+            else if (pairingReason != null)
+              GlassButton(
+                'Pair with selected scooter',
+                compact: true,
+                disabledReason: pairingReason,
+              ),
+            if (controller.message.isNotEmpty)
+              Text(
+                controller.message,
+                style: TextStyle(
+                  color: muted(context),
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+            if (controller.ready && controller.selectedName.isNotEmpty)
+              Text(
+                'Connected: ${controller.selectedName}\nScooter commands remain explicitly gated and are not sent from this panel.',
+                style: const TextStyle(color: teal, fontSize: 12, height: 1.4),
+              ),
+            if (controller.steps.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('Bluetooth activity'),
+                children: [
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: SelectableText(
+                      controller.steps.reversed
+                          .take(5)
+                          .toList()
+                          .reversed
+                          .join('\n'),
+                      style: const TextStyle(
+                        fontFamily: 'monospace',
+                        fontSize: 10,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) => PageStack([
     const Heading(
       'Controls',
       'Everyday owner controls and verified ride-mode access.',
     ),
+    _bluetoothSection(context),
     Section(
       'Sport and Hyper access',
       icon: CupertinoIcons.speedometer,

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
 import '../bluetooth/ble_controller.dart';
 import '../diagnostics/controller.dart';
 import '../diagnostics/preferences.dart';
@@ -707,10 +708,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
     final tools = Tool.values
         .where((t) => t.visibleIn(workspace))
         .where(
-          (t) =>
-              t != Tool.features &&
-              t != Tool.controls &&
-              t != Tool.recovery,
+          (t) => t != Tool.features && t != Tool.controls && t != Tool.recovery,
         )
         .toList();
     final groups = tools.map((t) => t.group).toSet();
@@ -844,7 +842,7 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
       0 => d.connected ? HomePage(d: d, navigate: navigate) : ConnectPage(d: d),
       1 => BatteryPage(d: d),
       2 => FaultsPage(d: d),
-      _ => OwnerControlsPage(d: d, openTool: openTool),
+      _ => OwnerControlsPage(d: d, openTool: openTool, ble: widget.ble),
     };
   }
 
@@ -1040,9 +1038,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                                       Expanded(
                                         child: Text(
                                           'Service mode is on — the scooter’s own buttons may be limited.',
-                                          style: Theme.of(
-                                            context,
-                                          ).textTheme.bodySmall,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .bodySmall,
                                         ),
                                       ),
                                       TextButton(
@@ -1091,9 +1089,9 @@ class _AppShellState extends State<AppShell> with WidgetsBindingObserver {
                                                 : d.busy
                                                 ? 'Operation in progress…'
                                                 : d.message,
-                                            style: Theme.of(
-                                              context,
-                                            ).textTheme.bodySmall,
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .bodySmall,
                                             maxLines: 3,
                                             overflow: TextOverflow.ellipsis,
                                           ),

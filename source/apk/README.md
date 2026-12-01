@@ -5,12 +5,14 @@
 `OpenOLA-0.5.19-super-arm64-v8a.apk` is the optimized, arm64-only Super
 release build for Android 8.0+ (API 26+). It uses application ID
 `in.crossfire.s1diag.super`, version code 4059, version name `0.5.19-super`,
-and is 31,045,747 bytes. SHA-256:
-`4863AB03F7EB1360CD046B4387F4335CD8253C88BED736EB0D77E4110968CF09`.
+and is 31,307,891 bytes. SHA-256:
+`412648F276BE1C25988E9B15A8CBEB57623D016C9806D1A29353BAC52FC34F97`.
 
 This package includes the existing Gen1 replacement identity section,
 including the VIN-change action, plus the existing Bluetooth pairing and
-command path. Those paths are enabled only with explicit build defines; the
+command path. The Controls tab now visibly includes the Bluetooth scooter-link
+panel, including read-only scanning, device selection, connection status and
+activity details. Those paths are enabled only with explicit build defines; the
 runtime still requires the existing service-mode, Park, confirmation and
 readback/error handling gates. No VIN or vehicle data is embedded in the APK.
 

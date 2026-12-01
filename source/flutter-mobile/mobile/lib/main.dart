@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
 import 'data/catalog.dart';
 import 'diagnostics/preferences.dart';
 import 'diagnostics/controller.dart';
@@ -25,7 +26,9 @@ Future<void> main() async {
     final store = await SharedPreferences.getInstance();
     final catalog = await Catalog.load();
     final prefs = Preferences(store);
-    runApp(OpenOla(prefs: prefs, diagnostics: Diagnostics(catalog, prefs)));
+    final diagnostics = Diagnostics(catalog, prefs);
+    final ble = ScooterBle();
+    runApp(OpenOla(prefs: prefs, diagnostics: diagnostics, ble: ble));
   } catch (error) {
     runApp(
       MaterialApp(
