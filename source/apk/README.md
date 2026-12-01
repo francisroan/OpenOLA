@@ -6,15 +6,16 @@
 release build for Android 8.0+ (API 26+). It uses application ID
 `in.crossfire.s1diag.super`, version code 4059, version name `0.5.19-super`,
 and is 31,307,891 bytes. SHA-256:
-`412648F276BE1C25988E9B15A8CBEB57623D016C9806D1A29353BAC52FC34F97`.
+`8F490550BAC8F2B5A8F632F6F604359EBB4D4742E1DEE433F564A259ECD2DE99`.
 
 This package includes the existing Gen1 replacement identity section,
 including the VIN-change action, plus the existing Bluetooth pairing and
 command path. The Controls tab now visibly includes the Bluetooth scooter-link
 panel, including read-only scanning, device selection, connection status and
-activity details. Those paths are enabled only with explicit build defines; the
-runtime still requires the existing service-mode, Park, confirmation and
-readback/error handling gates. No VIN or vehicle data is embedded in the APK.
+activity details, plus the recovered owner controls: Unlock, Lock, Open trunk,
+Flash lights and Flash + horn. Each command requires confirmation and the
+existing build/runtime safety gates. No VIN or vehicle data is embedded in the
+APK.
 
 Build command:
 `flutter build apk --release --flavor super --target-platform android-arm64 --split-per-abi --dart-define=OPENOLA_IDENTITY_WRITES=true --dart-define=OPENOLA_BLE_PAIRING=true`

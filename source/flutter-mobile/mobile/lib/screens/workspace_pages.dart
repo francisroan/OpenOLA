@@ -360,9 +360,56 @@ class OwnerControlsPage extends StatelessWidget {
               ),
             if (controller.ready && controller.selectedName.isNotEmpty)
               Text(
-                'Connected: ${controller.selectedName}\nScooter commands remain explicitly gated and are not sent from this panel.',
+                'Connected: ${controller.selectedName}',
                 style: const TextStyle(color: teal, fontSize: 12, height: 1.4),
               ),
+            if (controller.ready) ...[
+              const Divider(height: 24),
+              const Text(
+                'Bluetooth vehicle controls',
+                style: TextStyle(fontWeight: FontWeight.w600),
+              ),
+              Text(
+                'These are the original owner controls recovered from the Super app. Each action requires confirmation and is sent only after a live Bluetooth connection is established.',
+                style: TextStyle(
+                  color: muted(context),
+                  fontSize: 12,
+                  height: 1.4,
+                ),
+              ),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final command in const [
+                    ('Unlock', 2, CupertinoIcons.lock_open),
+                    ('Lock', 1, CupertinoIcons.lock),
+                    ('Open trunk', 3, CupertinoIcons.archivebox),
+                    ('Flash lights', 6, CupertinoIcons.lightbulb),
+                    ('Flash + horn', 7, CupertinoIcons.speaker_2),
+                  ])
+                    GlassButton(
+                      command.$1,
+                      compact: true,
+                      icon: command.$3,
+                      onPressed: controller.busy
+                          ? null
+                          : () async {
+                              if (await confirmGlass(
+                                context,
+                                '${command.$1}?',
+                                'Send the ${command.$1.toLowerCase()} command to the connected scooter?',
+                              )) {
+                                await controller.command(
+                                  command.$2,
+                                  command.$1,
+                                );
+                              }
+                            },
+                    ),
+                ],
+              ),
+            ],
             if (controller.steps.isNotEmpty)
               ExpansionTile(
                 tilePadding: EdgeInsets.zero,
